@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <rect width="1200" height="900" fill="#F0F1EC"/>
+  <rect x="0" y="740" width="1200" height="160" fill="#DFE2DB"/>
+  <!-- Stepped Concrete & Terrace Geometry -->
+  <rect x="180" y="220" width="540" height="520" fill="#FFFFFF" stroke="#1B1D1B" stroke-width="2"/>
+  <rect x="480" y="340" width="540" height="400" fill="#1B1D1B"/>
+  <rect x="520" y="380" width="460" height="160" fill="#303330"/>
+  <!-- Recessed Garden Terrace -->
+  <rect x="210" y="420" width="240" height="90" fill="#DCE5D9"/>
+  <circle cx="250" cy="460" r="32" fill="#7B927B"/>
+  <circle cx="300" cy="455" r="38" fill="#647B64"/>
+  <circle cx="360" cy="465" r="30" fill="#7B927B"/>
+  <circle cx="410" cy="460" r="26" fill="#5B705B"/>
+  <!-- Architectural Louvers -->
+  <g stroke="#8A8D88" stroke-width="2">
+    <line x1="220" y1="260" x2="220" y2="390"/><line x1="245" y1="260" x2="245" y2="390"/>
+    <line x1="270" y1="260" x2="270" y2="390"/><line x1="295" y1="260" x2="295" y2="390"/>
+    <line x1="320" y1="260" x2="320" y2="390"/>
+  </g>
+  <!-- Foreground Greenery -->
+  <ellipse cx="320" cy="740" rx="180" ry="22" fill="#7B927B" opacity="0.5"/>
+  <circle cx="960" cy="640" r="80" fill="#7B927B" opacity="0.8"/>
+  <text x="180" y="160" fill="#5C605A" font-family="system-ui, sans-serif" font-size="18" letter-spacing="4">CONCEPT PLATE 03 — MODERN BUILDING CONCEPT</text>
+</svg>

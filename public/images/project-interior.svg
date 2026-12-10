@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <rect width="1200" height="900" fill="#F5F5F2"/>
+  <!-- Courtyard View through Floor-to-Ceiling Glass -->
+  <rect x="240" y="160" width="720" height="520" fill="#DCE5D9"/>
+  <circle cx="420" cy="360" r="110" fill="#7B927B" opacity="0.65"/>
+  <circle cx="620" cy="320" r="140" fill="#637A63" opacity="0.55"/>
+  <circle cx="800" cy="400" r="95" fill="#7B927B" opacity="0.7"/>
+  <!-- Interior Architectural Framing -->
+  <rect x="0" y="0" width="240" height="900" fill="#E6E7E2"/>
+  <rect x="960" y="0" width="240" height="900" fill="#E6E7E2"/>
+  <rect x="0" y="0" width="1200" height="160" fill="#ECECE8"/>
+  <rect x="0" y="680" width="1200" height="220" fill="#D5D7D0"/>
+  <!-- Glass Mullions -->
+  <line x1="480" y1="160" x2="480" y2="680" stroke="#1B1D1B" stroke-width="4"/>
+  <line x1="720" y1="160" x2="720" y2="680" stroke="#1B1D1B" stroke-width="4"/>
+  <rect x="240" y="160" width="720" height="520" stroke="#1B1D1B" stroke-width="6"/>
+  <!-- Minimalist Interior Plinth & Planter -->
+  <rect x="340" y="610" width="520" height="70" fill="#FFFFFF" stroke="#8A8D88" stroke-width="1"/>
+  <circle cx="150" cy="560" r="55" fill="#6A826A"/>
+  <rect x="125" y="610" width="50" height="70" fill="#1B1D1B"/>
+  <text x="240" y="110" fill="#5C605A" font-family="system-ui, sans-serif" font-size="18" letter-spacing="4">CONCEPT PLATE 04 — INTERIOR DESIGN CONCEPT</text>
+</svg>
