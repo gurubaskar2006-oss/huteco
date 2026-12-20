@@ -27,6 +27,7 @@ import {
   calculateEstimate,
   createDefaultDetailedInputs,
 } from "@/lib/estimator/calculations";
+import { validateIndianMobile } from "@/lib/validation/estimate";
 import { COMPANY_INFO, getWhatsAppContactUrl } from "@/config/company";
 
 interface CostEstimatorClientProps {
@@ -164,8 +165,15 @@ export function CostEstimatorClient({
 
   const handleSubmitEstimate = async (e: FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
     setSubmitError(null);
+
+    const phoneCheck = validateIndianMobile(mobileNumber);
+    if (!phoneCheck.valid) {
+      setSubmitError(phoneCheck.message || "Please enter a valid mobile number.");
+      return;
+    }
+
+    setSubmitting(true);
 
     try {
       const res = await fetch("/api/estimates", {
@@ -177,7 +185,7 @@ export function CostEstimatorClient({
           estimator: inputs,
           customer: {
             fullName,
-            mobileNumber,
+            mobileNumber: phoneCheck.normalized,
             constructionLocation,
             email,
             consentGiven,
@@ -187,8 +195,12 @@ export function CostEstimatorClient({
 
       const data = await res.json();
       if (!res.ok) {
+        const firstFieldError = data.issues
+          ? Object.values(data.issues).flat().find(Boolean)
+          : null;
         setSubmitError(
-          data.error ||
+          (typeof firstFieldError === "string" && firstFieldError) ||
+            data.error ||
             "Could not save your estimate. Please check your details and try again."
         );
         return;

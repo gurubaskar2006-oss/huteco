@@ -280,10 +280,10 @@ export async function generateEstimatePdfBytes(
 
     const cols = {
       item: margin + 8,
-      qty: margin + 235,
-      rate: margin + 325,
-      wastage: margin + 400,
-      total: margin + 448,
+      qty: margin + 220,
+      rate: margin + 315,
+      wastage: margin + 395,
+      totalRight: pageWidth - margin - 8,
     };
 
     const headerY = y - 12;
@@ -291,13 +291,25 @@ export async function generateEstimatePdfBytes(
     page.drawText("Quantity", { x: cols.qty, y: headerY, size: 8, font: fontBold, color: rgb(1, 1, 1) });
     page.drawText("Unit Rate", { x: cols.rate, y: headerY, size: 8, font: fontBold, color: rgb(1, 1, 1) });
     page.drawText("Wastage", { x: cols.wastage, y: headerY, size: 8, font: fontBold, color: rgb(1, 1, 1) });
-    page.drawText("Amount", { x: cols.total, y: headerY, size: 8, font: fontBold, color: rgb(1, 1, 1) });
-    y -= 22;
+    const amtHdr = "Amount";
+    page.drawText(amtHdr, {
+      x: cols.totalRight - fontBold.widthOfTextAtSize(amtHdr, 8),
+      y: headerY,
+      size: 8,
+      font: fontBold,
+      color: rgb(1, 1, 1),
+    });
+    y -= 26;
 
     for (const item of payload.items) {
-      ensureSpace(34);
+      const noteLines = item.calculationNotes
+        ? wrapText(item.calculationNotes, fontRegular, 7.5, contentWidth - 16).slice(0, 2)
+        : [];
+      const rowHeight = 20 + noteLines.length * 11 + 8;
+      ensureSpace(rowHeight);
+
       const rowY = y - 10;
-      page.drawText(sanitizeWinAnsi(item.itemName).slice(0, 38), {
+      page.drawText(sanitizeWinAnsi(item.itemName).slice(0, 35), {
         x: cols.item,
         y: rowY,
         size: 8.5,
@@ -322,26 +334,25 @@ export async function generateEstimatePdfBytes(
         font: fontRegular,
         color: muted,
       });
-      page.drawText(formatInr(item.totalCost), {
-        x: cols.total,
+      const totalText = formatInr(item.totalCost);
+      page.drawText(totalText, {
+        x: cols.totalRight - fontBold.widthOfTextAtSize(totalText, 8.5),
         y: rowY,
         size: 8.5,
         font: fontBold,
         color: dark,
       });
-      y -= 16;
 
-      if (item.calculationNotes) {
-        const noteLines = wrapText(item.calculationNotes, fontRegular, 7.5, contentWidth - 16);
-        for (const nl of noteLines.slice(0, 2)) {
-          ensureSpace(12);
-          page.drawText(nl, { x: cols.item, y, size: 7.5, font: fontRegular, color: muted });
-          y -= 10;
-        }
+      y -= 24;
+
+      for (const nl of noteLines) {
+        page.drawText(nl, { x: cols.item, y, size: 7.5, font: fontRegular, color: muted });
+        y -= 11;
       }
-      drawHorizontalRule(6);
+      y -= 4;
+      drawHorizontalRule(10);
     }
-    y -= 8;
+    y -= 6;
   }
 
   // --- Cost Summary ---

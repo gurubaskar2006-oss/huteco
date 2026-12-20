@@ -3,6 +3,62 @@ import { z } from "zod";
 export const buildingTypeSchema = z.enum(["Residential", "Commercial", "Other"]);
 export const finishLevelSchema = z.enum(["Basic", "Standard", "Premium"]);
 
+const DUMMY_MOBILE_PATTERNS = new Set([
+  "1234567890",
+  "0123456789",
+  "9876543210",
+  "6789012345",
+  "7890123456",
+  "8901234567",
+]);
+
+export function validateIndianMobile(raw: string): {
+  valid: boolean;
+  normalized: string;
+  message?: string;
+} {
+  const digitsOnly = raw.replace(/[\s\-()+]/g, "");
+  let tenDigits = digitsOnly;
+
+  if (digitsOnly.length === 12 && digitsOnly.startsWith("91")) {
+    tenDigits = digitsOnly.slice(2);
+  } else if (digitsOnly.length === 11 && digitsOnly.startsWith("0")) {
+    tenDigits = digitsOnly.slice(1);
+  }
+
+  if (!/^[6-9]\d{9}$/.test(tenDigits)) {
+    return {
+      valid: false,
+      normalized: tenDigits,
+      message:
+        "Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.",
+    };
+  }
+
+  if (/^(\d)\1{9}$/.test(tenDigits) || DUMMY_MOBILE_PATTERNS.has(tenDigits)) {
+    return {
+      valid: false,
+      normalized: tenDigits,
+      message: "Please enter a real mobile number (test/sequential numbers are not accepted).",
+    };
+  }
+
+  return { valid: true, normalized: tenDigits };
+}
+
+export const mobileNumberSchema = z
+  .string()
+  .trim()
+  .superRefine((val, ctx) => {
+    const res = validateIndianMobile(val);
+    if (!res.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: res.message || "Invalid mobile number.",
+      });
+    }
+  });
+
 export const detailedMaterialInputsSchema = z.object({
   enabled: z.boolean(),
   wallLengthFt: z.number().min(0).max(100000),
@@ -40,13 +96,7 @@ export const customerDetailsSchema = z.object({
     .trim()
     .min(2, "Please enter your full name.")
     .max(120, "Name is too long."),
-  mobileNumber: z
-    .string()
-    .trim()
-    .regex(
-      /^[+]?[\d\s-]{10,16}$/,
-      "Please enter a valid 10-digit mobile number."
-    ),
+  mobileNumber: mobileNumberSchema,
   constructionLocation: z
     .string()
     .trim()
@@ -75,10 +125,7 @@ export const submitEstimateRequestSchema = z.object({
 export const contactEnquirySchema = z.object({
   websiteHoneypot: z.string().max(0, "Spam detected.").optional().default(""),
   fullName: z.string().trim().min(2, "Please enter your full name.").max(120),
-  mobileNumber: z
-    .string()
-    .trim()
-    .regex(/^[+]?[\d\s-]{10,16}$/, "Please enter a valid mobile number."),
+  mobileNumber: mobileNumberSchema,
   email: z
     .string()
     .trim()

@@ -12,6 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { COMPANY_INFO, getWhatsAppContactUrl } from "@/config/company";
+import { validateIndianMobile } from "@/lib/validation/estimate";
 
 export function ContactSection() {
   const shouldReduceMotion = useReducedMotion();
@@ -29,8 +30,18 @@ export function ContactSection() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
     setStatus(null);
+
+    const phoneCheck = validateIndianMobile(mobileNumber);
+    if (!phoneCheck.valid) {
+      setStatus({
+        type: "error",
+        text: phoneCheck.message || "Please enter a valid mobile number.",
+      });
+      return;
+    }
+
+    setSubmitting(true);
 
     try {
       const res = await fetch("/api/contact", {
@@ -39,7 +50,7 @@ export function ContactSection() {
         body: JSON.stringify({
           websiteHoneypot: honeypot,
           fullName,
-          mobileNumber,
+          mobileNumber: phoneCheck.normalized,
           email,
           subject,
           message,
