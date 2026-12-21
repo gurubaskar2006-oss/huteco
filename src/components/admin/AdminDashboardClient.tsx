@@ -15,9 +15,12 @@ import {
   Phone,
   MessageCircle,
   Plus,
+  Mail,
+  ShieldCheck,
 } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { COMPANY_INFO, getWhatsAppContactUrl } from "@/config/company";
+import { NumericInput } from "@/components/estimator/NumericInput";
 
 export interface AdminEstimateRecord {
   id: string;
@@ -96,13 +99,33 @@ export interface AdminNotificationRow {
   estimates?: { estimate_number: string } | null;
 }
 
+export interface AdminEnquiryRow {
+  id: string;
+  full_name: string;
+  mobile_number: string;
+  email: string | null;
+  subject: string | null;
+  message: string;
+  status: "New" | "Contacted" | "Closed";
+  created_at: string;
+}
+
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  created_at: string;
+  last_sign_in_at: string | null;
+}
+
 interface AdminDashboardClientProps {
   adminEmail: string;
   estimates: AdminEstimateRecord[];
+  enquiries: AdminEnquiryRow[];
   settings: AdminSettingRow[];
   materials: AdminMaterialRow[];
   projects: AdminProjectRow[];
   notifications: AdminNotificationRow[];
+  adminUsers: AdminUserRow[];
 }
 
 const LEAD_STATUSES = [
@@ -114,26 +137,42 @@ const LEAD_STATUSES = [
   "Closed",
 ];
 
-type TabKey = "overview" | "leads" | "rates" | "projects" | "notifications";
+type TabKey =
+  | "overview"
+  | "leads"
+  | "enquiries"
+  | "rates"
+  | "projects"
+  | "notifications"
+  | "team";
 
 export function AdminDashboardClient({
   adminEmail,
   estimates: initialEstimates,
+  enquiries: initialEnquiries,
   settings: initialSettings,
   materials: initialMaterials,
   projects: initialProjects,
   notifications: initialNotifications,
+  adminUsers: initialAdminUsers,
 }: AdminDashboardClientProps) {
   const router = useRouter();
   const [tab, setTab] = useState<TabKey>("overview");
   const [estimates, setEstimates] = useState(initialEstimates);
+  const [enquiries, setEnquiries] = useState(initialEnquiries);
   const [selectedEstimate, setSelectedEstimate] =
     useState<AdminEstimateRecord | null>(null);
   const [settings, setSettings] = useState(initialSettings);
   const [materials, setMaterials] = useState(initialMaterials);
   const [projects, setProjects] = useState(initialProjects);
   const [notifications, setNotifications] = useState(initialNotifications);
+  const [adminUsers, setAdminUsers] = useState(initialAdminUsers);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Add second equal-access admin form
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminPassword, setNewAdminPassword] = useState("");
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
 
   // Project form
   const [projTitle, setProjTitle] = useState("");
@@ -275,6 +314,49 @@ export function AdminDashboardClient({
     showToast(`Notification retry result: ${data.status}`);
   }
 
+  async function updateEnquiryStatus(
+    id: string,
+    status: "New" | "Contacted" | "Closed"
+  ) {
+    const res = await fetch(`/api/admin/enquiries/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      setEnquiries((prev) =>
+        prev.map((eq) => (eq.id === id ? { ...eq, status } : eq))
+      );
+      showToast("Enquiry status updated.");
+    }
+  }
+
+  async function handleCreateAdminUser(e: FormEvent) {
+    e.preventDefault();
+    setCreatingAdmin(true);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: newAdminEmail,
+          password: newAdminPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Could not create admin user.");
+      } else if (data.user) {
+        setAdminUsers((prev) => [...prev, data.user]);
+        setNewAdminEmail("");
+        setNewAdminPassword("");
+        showToast("Equal-access admin user created.");
+      }
+    } finally {
+      setCreatingAdmin(false);
+    }
+  }
+
   const newLeadsCount = estimates.filter((e) => e.lead_status === "New").length;
   const convertedCount = estimates.filter((e) => e.lead_status === "Converted").length;
   const pendingNotifsCount = notifications.filter(
@@ -317,9 +399,11 @@ export function AdminDashboardClient({
           {[
             { id: "overview" as const, label: "Overview", icon: FileText },
             { id: "leads" as const, label: "Customer Leads", icon: Users },
+            { id: "enquiries" as const, label: "Enquiries", icon: Mail },
             { id: "rates" as const, label: "Price Management", icon: IndianRupee },
             { id: "projects" as const, label: "Projects", icon: FolderKanban },
             { id: "notifications" as const, label: "Notifications", icon: Bell },
+            { id: "team" as const, label: "Admin Users", icon: ShieldCheck },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -612,17 +696,15 @@ export function AdminDashboardClient({
                         </td>
                         <td className="py-2.5 pr-3">{row.finish_level}</td>
                         <td className="py-2.5 pr-3">
-                          <input
-                            type="number"
+                          <NumericInput
+                            min={0}
+                            allowDecimal
                             value={row.rate_per_sqft}
-                            onChange={(e) =>
+                            onChange={(val) =>
                               setSettings((prev) =>
                                 prev.map((s) =>
                                   s.id === row.id
-                                    ? {
-                                        ...s,
-                                        rate_per_sqft: Number(e.target.value),
-                                      }
+                                    ? { ...s, rate_per_sqft: val }
                                     : s
                                 )
                               )
@@ -631,18 +713,15 @@ export function AdminDashboardClient({
                           />
                         </td>
                         <td className="py-2.5 pr-3">
-                          <input
-                            type="number"
+                          <NumericInput
+                            min={0}
+                            max={100}
+                            allowDecimal
                             value={row.labour_pct}
-                            onChange={(e) =>
+                            onChange={(val) =>
                               setSettings((prev) =>
                                 prev.map((s) =>
-                                  s.id === row.id
-                                    ? {
-                                        ...s,
-                                        labour_pct: Number(e.target.value),
-                                      }
-                                    : s
+                                  s.id === row.id ? { ...s, labour_pct: val } : s
                                 )
                               )
                             }
@@ -650,19 +729,16 @@ export function AdminDashboardClient({
                           />
                         </td>
                         <td className="py-2.5 pr-3">
-                          <input
-                            type="number"
+                          <NumericInput
+                            min={0}
+                            max={100}
+                            allowDecimal
                             value={row.other_charges_pct}
-                            onChange={(e) =>
+                            onChange={(val) =>
                               setSettings((prev) =>
                                 prev.map((s) =>
                                   s.id === row.id
-                                    ? {
-                                        ...s,
-                                        other_charges_pct: Number(
-                                          e.target.value
-                                        ),
-                                      }
+                                    ? { ...s, other_charges_pct: val }
                                     : s
                                 )
                               )
@@ -725,16 +801,14 @@ export function AdminDashboardClient({
                           {mat.unit}
                         </td>
                         <td className="py-2.5 pr-3">
-                          <input
-                            type="number"
-                            step="0.5"
+                          <NumericInput
+                            min={0}
+                            allowDecimal
                             value={mat.unit_price}
-                            onChange={(e) =>
+                            onChange={(val) =>
                               setMaterials((prev) =>
                                 prev.map((m) =>
-                                  m.id === mat.id
-                                    ? { ...m, unit_price: Number(e.target.value) }
-                                    : m
+                                  m.id === mat.id ? { ...m, unit_price: val } : m
                                 )
                               )
                             }
@@ -742,19 +816,16 @@ export function AdminDashboardClient({
                           />
                         </td>
                         <td className="py-2.5 pr-3">
-                          <input
-                            type="number"
+                          <NumericInput
+                            min={0}
+                            max={100}
+                            allowDecimal
                             value={mat.default_wastage_pct}
-                            onChange={(e) =>
+                            onChange={(val) =>
                               setMaterials((prev) =>
                                 prev.map((m) =>
                                   m.id === mat.id
-                                    ? {
-                                        ...m,
-                                        default_wastage_pct: Number(
-                                          e.target.value
-                                        ),
-                                      }
+                                    ? { ...m, default_wastage_pct: val }
                                     : m
                                 )
                               )
@@ -999,6 +1070,151 @@ export function AdminDashboardClient({
                 </table>
               </div>
             )}
+          </div>
+        )}
+
+        {/* CONTACT ENQUIRIES TAB */}
+        {tab === "enquiries" && (
+          <div className="rounded-3xl border border-[#101110]/10 bg-white p-6">
+            <h2 className="font-serif text-2xl text-[#101110]">
+              Contact Enquiries
+            </h2>
+            {enquiries.length === 0 ? (
+              <p className="mt-4 text-sm text-[#6C706A]">
+                No contact form enquiries submitted yet.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {enquiries.map((eq) => (
+                  <div
+                    key={eq.id}
+                    className="flex flex-col justify-between gap-4 rounded-2xl border border-[#101110]/10 p-4 sm:flex-row sm:items-start"
+                  >
+                    <div>
+                      <p className="font-semibold text-[#101110]">
+                        {eq.full_name}{" "}
+                        <span className="font-normal text-xs text-[#6C706A]">
+                          · {eq.mobile_number}
+                          {eq.email ? ` · ${eq.email}` : ""}
+                        </span>
+                      </p>
+                      {eq.subject && (
+                        <p className="mt-1 text-xs font-medium text-[#7B927B]">
+                          {eq.subject}
+                        </p>
+                      )}
+                      <p className="mt-1.5 text-sm text-[#4A4E48]">{eq.message}</p>
+                    </div>
+                    <select
+                      value={eq.status}
+                      onChange={(e) =>
+                        updateEnquiryStatus(
+                          eq.id,
+                          e.target.value as "New" | "Contacted" | "Closed"
+                        )
+                      }
+                      className="shrink-0 rounded-lg border border-[#101110]/15 bg-white px-3 py-1.5 text-xs"
+                    >
+                      <option value="New">New</option>
+                      <option value="Contacted">Contacted</option>
+                      <option value="Closed">Closed</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* EQUAL-ACCESS ADMIN USERS TAB */}
+        {tab === "team" && (
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="rounded-3xl border border-[#101110]/10 bg-white p-6 lg:col-span-7">
+              <h2 className="font-serif text-2xl text-[#101110]">
+                Authorised Admin Accounts (Equal Access)
+              </h2>
+              <p className="mt-1 text-xs text-[#6C706A]">
+                All listed staff accounts have equal full access to Customer
+                Leads, Price Management, Projects, Enquiries, and Notifications.
+              </p>
+              <div className="mt-5 space-y-3">
+                {adminUsers.map((u) => (
+                  <div
+                    key={u.id}
+                    className="flex items-center justify-between rounded-2xl border border-[#101110]/10 p-4"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-[#101110]">
+                        {u.email}
+                      </p>
+                      <p className="text-xs text-[#6C706A]">
+                        Created:{" "}
+                        {new Date(u.created_at).toLocaleDateString("en-IN")}
+                        {u.last_sign_in_at
+                          ? ` · Last sign-in: ${new Date(
+                              u.last_sign_in_at
+                            ).toLocaleDateString("en-IN")}`
+                          : " · Not signed in yet"}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-[#DCE5D9] px-3 py-1 text-xs font-semibold text-[#101110]">
+                      Full Admin
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleCreateAdminUser}
+              className="rounded-3xl border border-[#101110]/10 bg-white p-6 lg:col-span-5"
+            >
+              <h3 className="font-serif text-2xl text-[#101110]">
+                Add Equal-Access Admin
+              </h3>
+              <p className="mt-1 text-xs text-[#6C706A]">
+                Provision a second director or staff login in Supabase Auth.
+              </p>
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-[#6C706A]">
+                    Admin Email *
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={newAdminEmail}
+                    onChange={(e) => setNewAdminEmail(e.target.value)}
+                    placeholder="director@example.com"
+                    className="mt-1 w-full rounded-xl border border-[#101110]/15 px-3 py-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-[#6C706A]">
+                    Password (min 8 chars) *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    value={newAdminPassword}
+                    onChange={(e) => setNewAdminPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="mt-1 w-full rounded-xl border border-[#101110]/15 px-3 py-2.5 text-sm"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={creatingAdmin}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#101110] px-6 py-2.5 text-xs font-semibold text-white disabled:opacity-60"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>
+                    {creatingAdmin ? "Creating..." : "Create Admin User"}
+                  </span>
+                </button>
+              </div>
+            </form>
           </div>
         )}
       </main>
