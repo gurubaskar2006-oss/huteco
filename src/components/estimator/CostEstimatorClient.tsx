@@ -28,6 +28,7 @@ import {
   createDefaultDetailedInputs,
 } from "@/lib/estimator/calculations";
 import { validateIndianMobile } from "@/lib/validation/estimate";
+import { NumericInput } from "./NumericInput";
 import { COMPANY_INFO, getWhatsAppContactUrl } from "@/config/company";
 
 interface CostEstimatorClientProps {
@@ -476,12 +477,12 @@ export function CostEstimatorClient({
                 <label className="block text-xs font-medium uppercase tracking-wider text-[#6C706A]">
                   Built-up Area (Sq.Ft.) *
                 </label>
-                <input
-                  type="number"
+                <NumericInput
                   min={100}
                   max={1000000}
-                  value={inputs.builtUpArea || ""}
-                  onChange={(e) => updateBuiltUpArea(Number(e.target.value))}
+                  value={inputs.builtUpArea}
+                  onChange={updateBuiltUpArea}
+                  placeholder="e.g. 1200"
                   className="mt-2 w-full rounded-xl border border-[#101110]/15 bg-[#F5F5F2]/50 px-4 py-3 text-base font-medium text-[#101110] outline-none focus:border-[#7B927B]"
                 />
               </div>
@@ -490,17 +491,17 @@ export function CostEstimatorClient({
                 <label className="block text-xs font-medium uppercase tracking-wider text-[#6C706A]">
                   Number of Floors *
                 </label>
-                <input
-                  type="number"
+                <NumericInput
                   min={1}
                   max={100}
-                  value={inputs.numberOfFloors || ""}
-                  onChange={(e) =>
+                  value={inputs.numberOfFloors}
+                  onChange={(val) =>
                     setInputs((prev) => ({
                       ...prev,
-                      numberOfFloors: Math.max(1, Number(e.target.value) || 1),
+                      numberOfFloors: val,
                     }))
                   }
+                  placeholder="e.g. 2"
                   className="mt-2 w-full rounded-xl border border-[#101110]/15 bg-[#F5F5F2]/50 px-4 py-3 text-base font-medium text-[#101110] outline-none focus:border-[#7B927B]"
                 />
               </div>
@@ -670,14 +671,14 @@ export function CostEstimatorClient({
                   <div className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     <div>
                       <label className="text-xs text-[#6C706A]">Wall Length (ft)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
+                        allowDecimal
                         value={inputs.detailed.wallLengthFt}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, wallLengthFt: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, wallLengthFt: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -685,14 +686,14 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Wall Height (ft)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={1}
+                        allowDecimal
                         value={inputs.detailed.wallHeightFt}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, wallHeightFt: Number(e.target.value) || 1 },
+                            detailed: { ...p.detailed, wallHeightFt: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -719,14 +720,14 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Door/Window Openings (sq.ft.)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
+                        allowDecimal
                         value={inputs.detailed.openingsAreaSqft}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, openingsAreaSqft: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, openingsAreaSqft: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -735,35 +736,38 @@ export function CostEstimatorClient({
                     <div>
                       <label className="text-xs text-[#6C706A]">Brick Size (L×W×H mm)</label>
                       <div className="mt-1 grid grid-cols-3 gap-1">
-                        <input
-                          type="number"
+                        <NumericInput
+                          min={50}
+                          max={500}
                           value={inputs.detailed.brickLengthMm}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             setInputs((p) => ({
                               ...p,
-                              detailed: { ...p.detailed, brickLengthMm: Number(e.target.value) || 230 },
+                              detailed: { ...p.detailed, brickLengthMm: val },
                             }))
                           }
                           className="rounded-lg border border-[#101110]/15 bg-white px-2 py-2 text-xs"
                         />
-                        <input
-                          type="number"
+                        <NumericInput
+                          min={50}
+                          max={500}
                           value={inputs.detailed.brickWidthMm}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             setInputs((p) => ({
                               ...p,
-                              detailed: { ...p.detailed, brickWidthMm: Number(e.target.value) || 110 },
+                              detailed: { ...p.detailed, brickWidthMm: val },
                             }))
                           }
                           className="rounded-lg border border-[#101110]/15 bg-white px-2 py-2 text-xs"
                         />
-                        <input
-                          type="number"
+                        <NumericInput
+                          min={30}
+                          max={400}
                           value={inputs.detailed.brickHeightMm}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             setInputs((p) => ({
                               ...p,
-                              detailed: { ...p.detailed, brickHeightMm: Number(e.target.value) || 75 },
+                              detailed: { ...p.detailed, brickHeightMm: val },
                             }))
                           }
                           className="rounded-lg border border-[#101110]/15 bg-white px-2 py-2 text-xs"
@@ -772,15 +776,14 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Mortar Joint (mm)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
                         max={30}
                         value={inputs.detailed.mortarJointMm}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, mortarJointMm: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, mortarJointMm: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -788,15 +791,15 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Brick Wastage (%)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
                         max={25}
+                        allowDecimal
                         value={inputs.detailed.brickWastagePct}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, brickWastagePct: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, brickWastagePct: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -817,14 +820,14 @@ export function CostEstimatorClient({
                   <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                     <div>
                       <label className="text-xs text-[#6C706A]">Concrete Volume (Cu.Ft)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
+                        allowDecimal
                         value={inputs.detailed.concreteVolumeCuft}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, concreteVolumeCuft: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, concreteVolumeCuft: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -832,14 +835,14 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Plaster Area (sq.ft.)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
+                        allowDecimal
                         value={inputs.detailed.plasterAreaSqft}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, plasterAreaSqft: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, plasterAreaSqft: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -847,15 +850,14 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Plaster Thickness (mm)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={6}
                         max={30}
                         value={inputs.detailed.plasterThicknessMm}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, plasterThicknessMm: Number(e.target.value) || 12 },
+                            detailed: { ...p.detailed, plasterThicknessMm: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -863,14 +865,14 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Tile / Flooring (sq.ft.)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
+                        allowDecimal
                         value={inputs.detailed.tileAreaSqft}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, tileAreaSqft: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, tileAreaSqft: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -878,14 +880,14 @@ export function CostEstimatorClient({
                     </div>
                     <div>
                       <label className="text-xs text-[#6C706A]">Paint Area (sq.ft.)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
+                        allowDecimal
                         value={inputs.detailed.paintAreaSqft}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, paintAreaSqft: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, paintAreaSqft: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -928,14 +930,14 @@ export function CostEstimatorClient({
                     {inputs.detailed.steelInputMode === "manual" && (
                       <div>
                         <label className="text-xs text-[#6C706A]">Steel Quantity (Kg)</label>
-                        <input
-                          type="number"
+                        <NumericInput
                           min={0}
+                          allowDecimal
                           value={inputs.detailed.steelManualKg}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             setInputs((p) => ({
                               ...p,
-                              detailed: { ...p.detailed, steelManualKg: Number(e.target.value) || 0 },
+                              detailed: { ...p.detailed, steelManualKg: val },
                             }))
                           }
                           className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
@@ -944,14 +946,14 @@ export function CostEstimatorClient({
                     )}
                     <div>
                       <label className="text-xs text-[#6C706A]">Other Construction Work (₹)</label>
-                      <input
-                        type="number"
+                      <NumericInput
                         min={0}
+                        allowDecimal
                         value={inputs.detailed.otherWorkCost}
-                        onChange={(e) =>
+                        onChange={(val) =>
                           setInputs((p) => ({
                             ...p,
-                            detailed: { ...p.detailed, otherWorkCost: Number(e.target.value) || 0 },
+                            detailed: { ...p.detailed, otherWorkCost: val },
                           }))
                         }
                         className="mt-1 w-full rounded-lg border border-[#101110]/15 bg-white px-3 py-2 text-sm"
